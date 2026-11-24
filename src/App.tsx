@@ -5,6 +5,33 @@ import viteLogo from './assets/vite.svg'
 import './App.css'
 
 
+
+
+interface Application {
+  id: number;
+  company: string;
+  position: string;
+  link: string;
+  status: string;
+}
+
+const applications : Application[] = [
+  {
+    id: 1,
+    company: "Amazon",
+    position: "Software engineer",
+    link: "asldfskfl.com",
+    status: "Applied"
+  },
+  {
+    id: 2,
+    company: "Fortinet",
+    position: "QA Developer",
+    link: "fortinet.com",
+    status: "Interview"
+  }
+]
+
 function App() {
   const [count, setCount] = useState(() => {
     const savedCount = localStorage.getItem("jobApplications")
@@ -16,8 +43,7 @@ function App() {
   localStorage.setItem("jobApplications", count.toString())
 }, [count])
 
-
-  return (
+  return (  
     <>
       <section id="center">
         <div className="hero">
@@ -26,11 +52,15 @@ function App() {
           <img src={viteLogo} className="vite" alt="Vite logo" />
         </div>
         <div>
-          <h1>Jaehyuk Land a Job Tracker</h1>
+          <h1>Jaehyuk's Job Tracker</h1>
           <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+            <code>this is how to write some code</code> 
           </p>
         </div>
+
+        {/* Application count goes here */}
+
+        {/* Application list goes here */}
         <button
           type="button"
           className="counter"
@@ -52,11 +82,24 @@ function App() {
 
           Decrement
         </button>
+
+{applications.map((application) => (
+  <div key={application.id}>
+    <h3>{application.company}</h3>
+    <p>{application.position}</p>
+    <a href={`https://${application.link}`} target="_blank" rel="noreferrer">
+      Job Link
+    </a>
+    <p>{application.status}</p>
+  </div>
+  
+))}
+
       </section>
 
       <div className="ticks"></div>
 
-      <section id="next-steps">
+      {/* <section id="next-steps">
         <div id="docs">
           <svg className="icon" role="presentation" aria-hidden="true">
             <use href="/icons.svg#documentation-icon"></use>
@@ -113,7 +156,7 @@ function App() {
             </li>
           </ul>
         </div>
-      </section>
+      </section> */}
 
       <div className="ticks"></div>
       <section id="spacer"></section>
