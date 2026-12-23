@@ -35,6 +35,9 @@ function App() {
   const [applications, setApplications] =
   useState<Application[]>(initialApplications);
 
+  const [editingApplication, setEditingApplication] =
+  useState<Application | null>(null);
+
   const totalApplications = applications.length;
 
   const appliedCount = applications.filter(
@@ -64,30 +67,55 @@ const [formData, setFormData] = useState({
   
 });
 
+
 const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
   event.preventDefault();
 
-  const newApplication: Application = {
-    id: Date.now(),
-    company: formData.company,
-    position: formData.position,
-    link: formData.link,
-    status: formData.status
-  };
+  if (editingApplication) {
+    // Update an existing application
+    setApplications((prevApplications) =>
+      prevApplications.map((application) =>
+        application.id === editingApplication.id
+          ? { ...application, ...formData }
+          : application
+      )
+    );
+  } else {
+    // Create a new application
+    const newApplication: Application = {
+      id: Date.now(),
+      ...formData,
+    };
 
-  setApplications((prevApplications) => [
-    ...prevApplications,
-    newApplication
-  ]);
+    setApplications((prevApplications) => [
+      ...prevApplications,
+      newApplication,
+    ]);
+  }
 
+  // Reset the form
   setFormData({
     company: "",
     position: "",
     link: "",
-    status: "Applied"
+    status: "Applied",
   });
 
+  setEditingApplication(null);
   setIsModalOpen(false);
+};
+
+const handleEdit = (application: Application) => {
+  setEditingApplication(application);
+
+  setFormData({
+    company: application.company,
+    position: application.position,
+    link: application.link,
+    status: application.status,
+  });
+
+  setIsModalOpen(true);
 };
 
   return (
@@ -177,11 +205,13 @@ const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
                   <th>Position</th>
                   <th>Status</th>
                   <th>Job Posting</th>
+                  
                 </tr>
               </thead>
 
               <tbody>
                 {applications.map((application) => (
+                  
                   <tr key={application.id}>
                     <td>{application.company}</td>
 
@@ -202,8 +232,15 @@ const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
                         View Job
                       </a>
                     </td>
+                    <button
+                      className="edit-button"
+                      onClick={() => handleEdit(application)}
+                    >
+                      Edit
+                    </button>
                   </tr>
-                ))}
+                )
+                )}
               </tbody>
             </table>
           </div>
@@ -221,7 +258,9 @@ const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
 
       <div className="modal-header">
         <div>
-          <h2>Add Application</h2>
+          <h2>
+            {editingApplication ? "Edit Application" : "Add Application"}
+          </h2>
           <p>Enter the details of your job application.</p>
         </div>
 
@@ -319,8 +358,8 @@ const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
             Cancel
           </button>
 
-          <button type="submit" className="add-button">
-            Save Application
+          <button type="submit" className="add-button" >
+            {editingApplication ? "Save Changes" : "Add Application"}
           </button>
         </div>
 
