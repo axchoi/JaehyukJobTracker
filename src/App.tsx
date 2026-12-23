@@ -1,8 +1,7 @@
 import './App.css'
-import { useState } from 'react';
+import { useEffect, useState } from "react";
 
-
-interface Application {
+interface Application { 
   id: number;
   company: string;
   position: string;
@@ -32,8 +31,15 @@ const initialApplications: Application[] = [
 
 function App() {
 
-  const [applications, setApplications] =
-  useState<Application[]>(initialApplications);
+  const [applications, setApplications] = useState<Application[]>(() => {
+    const savedApplications = localStorage.getItem("jobApplications");
+
+    if (savedApplications) {
+      return JSON.parse(savedApplications);
+    }
+
+    return initialApplications;
+  });
 
   const [editingApplication, setEditingApplication] =
   useState<Application | null>(null);
@@ -116,6 +122,14 @@ const handleEdit = (application: Application) => {
   });
 
   setIsModalOpen(true);
+};
+
+const handleDelete = (id: number) => {
+  setApplications((prevApplications) =>
+    prevApplications.filter(
+      (application) => application.id !== id
+    )
+  );
 };
 
   return (
@@ -232,12 +246,21 @@ const handleEdit = (application: Application) => {
                         View Job
                       </a>
                     </td>
-                    <button
-                      className="edit-button"
-                      onClick={() => handleEdit(application)}
-                    >
-                      Edit
-                    </button>
+                    <div className="action-buttons">
+                      <button
+                        className="edit-button"
+                        onClick={() => handleEdit(application)}
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        className="delete-button"
+                        onClick={() => handleDelete(application.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </tr>
                 )
                 )}
