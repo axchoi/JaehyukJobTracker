@@ -1,10 +1,5 @@
-import { useEffect, useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
-
-
+import { useState } from 'react';
 
 
 interface Application {
@@ -15,154 +10,328 @@ interface Application {
   status: string;
 }
 
-const applications : Application[] = [
+
+const initialApplications: Application[] = [
   {
     id: 1,
     company: "Amazon",
-    position: "Software engineer",
-    link: "asldfskfl.com",
+    position: "Software Engineer",
+    link: "https://amazon.com",
     status: "Applied"
   },
   {
     id: 2,
     company: "Fortinet",
     position: "QA Developer",
-    link: "fortinet.com",
+    link: "https://fortinet.com",
     status: "Interview"
   }
-]
+];
+
+
 
 function App() {
-  const [count, setCount] = useState(() => {
-    const savedCount = localStorage.getItem("jobApplications")
-    return savedCount ? Number(savedCount) : 0
 
-  })
+  const [applications, setApplications] =
+  useState<Application[]>(initialApplications);
 
-  useEffect(() => {
-  localStorage.setItem("jobApplications", count.toString())
-}, [count])
+  const totalApplications = applications.length;
 
-  return (  
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Jaehyuk's Job Tracker</h1>
-          <p>
-            <code>this is how to write some code</code> 
+  const appliedCount = applications.filter(
+    (application) => application.status === "Applied"
+  ).length;
+
+  const interviewCount = applications.filter(
+    (application) => application.status === "Interview"
+  ).length;
+
+  const offerCount = applications.filter(
+    (application) => application.status === "Offer"
+  ).length;
+
+  const rejectedCount = applications.filter(
+    (application) => application.status === "Rejected"
+  ).length;
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+const [formData, setFormData] = useState({
+  company: "",
+  position: "",
+  link: "",
+  status: "Applied"
+
+  
+});
+
+const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  event.preventDefault();
+
+  const newApplication: Application = {
+    id: Date.now(),
+    company: formData.company,
+    position: formData.position,
+    link: formData.link,
+    status: formData.status
+  };
+
+  setApplications((prevApplications) => [
+    ...prevApplications,
+    newApplication
+  ]);
+
+  setFormData({
+    company: "",
+    position: "",
+    link: "",
+    status: "Applied"
+  });
+
+  setIsModalOpen(false);
+};
+
+  return (
+    <div className="dashboard">
+
+      {/* Sidebar */}
+      <aside className="sidebar">
+        <h2 className="logo">JobTracker</h2>
+
+        <nav className="navigation">
+          <a href="#" className="nav-link active">
+            Dashboard
+          </a>
+
+          <a href="#applications" className="nav-link">
+            Applications
+          </a>
+
+          <a href="#calendar" className="nav-link">
+            Calendar
+          </a>
+
+          <a href="#settings" className="nav-link">
+            Settings
+          </a>
+        </nav>
+      </aside>
+
+      {/* Main content */}
+      <main className="main-content">
+
+        {/* Header */}
+        <header className="dashboard-header">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Track and manage your job search.</p>
+          </div>
+
+          <button
+            className="add-button"
+            onClick={() => setIsModalOpen(true)}
+          >
+          + Add Application
+          </button>
+        </header>
+
+        {/* Statistics */}
+        <section className="stats-grid">
+
+          <div className="stat-card">
+            <p>Total Applications</p>
+            <h2>{totalApplications}</h2>
+          </div>
+
+          <div className="stat-card">
+            <p>Applied</p>
+            <h2>{appliedCount}</h2>
+          </div>
+
+          <div className="stat-card">
+            <p>Interviews</p>
+            <h2>{interviewCount}</h2>
+          </div>
+
+          <div className="stat-card">
+            <p>Offers</p>
+            <h2>{offerCount}</h2>
+          </div>
+
+        </section>
+
+        {/* Applications */}
+        <section className="applications-section" id="applications">
+
+          <div className="section-header">
+            <div>
+              <h2>Recent Applications</h2>
+              <p>Your latest job applications.</p>
+            </div>
+          </div>
+
+          <div className="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Position</th>
+                  <th>Status</th>
+                  <th>Job Posting</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {applications.map((application) => (
+                  <tr key={application.id}>
+                    <td>{application.company}</td>
+
+                    <td>{application.position}</td>
+
+                    <td>
+                      <span className={`status ${application.status.toLowerCase()}`}>
+                        {application.status}
+                      </span>
+                    </td>
+
+                    <td>
+                      <a
+                        href={`https://${application.link}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        View Job
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="application-summary">
+            Showing {totalApplications} applications
+            {rejectedCount > 0 && ` · ${rejectedCount} rejected`}
           </p>
+
+        </section>
+
+{isModalOpen && (
+  <div className="modal-overlay">
+    <div className="modal">
+
+      <div className="modal-header">
+        <div>
+          <h2>Add Application</h2>
+          <p>Enter the details of your job application.</p>
         </div>
 
-        {/* Application count goes here */}
-
-        {/* Application list goes here */}
         <button
           type="button"
-          className="counter"
-          
-          onClick={() => setCount((count) => count + 1)}
-        
+          className="close-button"
+          onClick={() => setIsModalOpen(false)}
         >
-
-          Applied to {count} jobs so far
+          &times;
         </button>
-      
-                <button
-          type="button"
-          className="counter"
-          
-          onClick={() => setCount((count) => count - 1)}
-        
-        >
+      </div>
 
-          Decrement
-        </button>
+      <form onSubmit={handleSubmit}>
 
-{applications.map((application) => (
-  <div key={application.id}>
-    <h3>{application.company}</h3>
-    <p>{application.position}</p>
-    <a href={`https://${application.link}`} target="_blank" rel="noreferrer">
-      Job Link
-    </a>
-    <p>{application.status}</p>
+        <div className="form-group">
+          <label htmlFor="company">Company</label>
+          <input
+            id="company"
+            name="company"
+            type="text"
+            placeholder="e.g. Amazon"
+            value={formData.company}
+            onChange={(event) =>
+              setFormData({
+                ...formData,
+                company: event.target.value
+              })
+            }
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="position">Position</label>
+          <input
+            id="position"
+            name="position"
+            type="text"
+            placeholder="e.g. Software Engineer"
+            value={formData.position}
+            onChange={(event) =>
+              setFormData({
+                ...formData,
+                position: event.target.value
+              })
+            }
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="link">Job Posting URL</label>
+          <input
+            id="link"
+            name="link"
+            type="url"
+            placeholder="https://company.com/job"
+            value={formData.link}
+            onChange={(event) =>
+              setFormData({
+                ...formData,
+                link: event.target.value
+              })
+            }
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="status">Application Status</label>
+          <select
+            id="status"
+            name="status"
+            value={formData.status}
+            onChange={(event) =>
+              setFormData({
+                ...formData,
+                status: event.target.value
+              })
+            }
+          >
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div className="form-actions">
+          <button
+            type="button"
+            className="cancel-button"
+            onClick={() => setIsModalOpen(false)}
+          >
+            Cancel
+          </button>
+
+          <button type="submit" className="add-button">
+            Save Application
+          </button>
+        </div>
+
+      </form>
+    </div>
   </div>
-  
-))}
+)}
 
-      </section>
-
-      <div className="ticks"></div>
-
-      {/* <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            
-            
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section> */}
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      </main>
+    </div>
   )
-
 }
 
 export default App
